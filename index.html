@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GovTech project check</title>
+<link rel="icon" type="image/png" href="assets/tcf-symbol-colour.png">
+<style>
+@font-face{font-family:Inter;src:url("fonts/InterVariable-latin.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;src:url("fonts/InterVariable-latin-ext.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1F1F20);--alt:light-dark(#EBEEF2,#262627);--card:light-dark(#fff,#2F2F30);--ink:light-dark(#000,#F2F2F2);--muted:light-dark(#525459,#BDBDBE);
+--rule:light-dark(#BCC1CC,#565556);--teal:#00ABC2;--t7:light-dark(#00798C,#29BBD1);--t8:light-dark(#00606F,#5CCDE0);--pale:light-dark(#E2F1F2,#404041);
+--orange:#F29731;--peach:#FFD298;--cream:#F2CB91;--red:light-dark(#B3261E,#F2B8B5);--btn:light-dark(#000,#fff);--onbtn:light-dark(#fff,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,"Helvetica Neue",Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#fff;border-bottom:1px solid #BCC1CC}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.top img{width:150px;height:auto;display:block;margin:7px 10px}
+.top span{color:#525459;font-size:14px}
+.hero{background:var(--teal);color:#000;overflow:hidden;position:relative}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:clamp(28px,5vw,60px)}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:700;line-height:1.05;max-width:17ch}
+.hero p{font-size:18px;max-width:58ch;margin:16px 0 0}
+.hero .note{font-size:14px;margin-top:12px}
+.hero svg{width:100%;max-width:340px;justify-self:end}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero svg{display:none}}
+</style>
+<div class="top"><div class="wrap"><img src="assets/tcf-logo-colour.png" alt="The Convergence Foundation"><span>A decision framework for CSOs</span></div></div>
+<section class="hero">
+ <div class="wrap">
+  <div>
+   <h1>Should we take up this government tech project?</h1>
+   <p>Answer the questions below about one project idea. You get a score out of 100, a go or no-go recommendation, any red flags, and the measures to put in place before signing the MoU. You can then copy a prompt for Claude to write a short advisory.</p>
+   <p class="note">About 10 minutes. Your answers stay in this browser and are not sent to TCF.</p>
+  </div>
+  <svg viewBox="0 0 340 240" aria-hidden="true">
+   <circle cx="200" cy="110" r="100" fill="#fff"/>
+   <circle cx="200" cy="110" r="70" fill="none" stroke="#00ABC2" stroke-width="12"/>
+   <circle cx="200" cy="110" r="38" fill="none" stroke="#00ABC2" stroke-width="12"/>
+   <path d="M10 214 L330 186 L330 200 L10 222Z" fill="#414142"/>
+   <path d="M150 212 L210 212 L180 240Z" fill="#F29731" transform="rotate(180 180 226)"/>
+  </svg>
+ </div>
+</section>
+
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start;padding-block:32px 96px}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:0;list-style:none}
+.steps a{display:inline-block;padding:8px 14px;border-radius:999px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+.steps a.done{background:var(--ink);color:var(--bg)}
+section.q{margin-bottom:44px}
+section.q>h2{font-size:clamp(26px,3vw,34px);font-weight:700;display:flex;gap:12px;align-items:baseline}
+section.q>h2 i{font-style:normal;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:14px solid var(--orange);flex:none;transform:translateY(-3px)}
+section.q>p{color:var(--muted);margin:8px 0 18px;max-width:70ch}
+.item{background:var(--card);border:1px solid var(--rule);padding:18px 20px;margin-bottom:12px}
+.item h3{font-size:17px;font-weight:700}
+.item p{margin:4px 0 12px}
+.item small{display:block;color:var(--muted);font-size:14px;margin:-6px 0 12px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid var(--rule);border-radius:999px;font-size:15px}
+.seg input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--t7);outline-offset:2px}
+.seg.num span{min-width:48px;justify-content:center;padding:8px 10px}
+.fld{display:grid;gap:6px;margin-bottom:14px}
+.fld label{font-weight:500}
+.fld input,.fld select,.fld textarea{font-size:16px;padding:10px 14px;border:2px solid var(--rule);background:var(--card);border-radius:8px;min-height:44px;width:100%}
+.fld textarea{min-height:84px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.modelinfo{background:var(--pale);padding:12px 16px;font-size:15px;margin-top:-4px}
+.tick{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--rule);cursor:pointer}
+.tick:first-of-type{border-top:0}
+.tick input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--t7)}
+.anchors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:14px;color:var(--muted);margin:12px 0}
+.anchors b{display:block;color:var(--ink);font-weight:500}
+@media(max-width:600px){.anchors{grid-template-columns:1fr}}
+.cap{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:10px;cursor:pointer}
+.cap input{width:20px;height:20px;accent-color:var(--t7)}
+.w{font-weight:500;color:var(--t7);font-size:15px;margin-left:auto}
+.capnote{color:var(--red);font-size:14px;margin-top:6px}
+</style>
+<div class="wrap layout">
+ <main>
+  <ol class="steps" id="steps">
+   <li><a href="#s-about" data-s="about">1 Project</a></li>
+   <li><a href="#s-mand" data-s="mand">2 Conditions</a></li>
+   <li><a href="#s-fatal" data-s="fatal">3 Fatal flags</a></li>
+   <li><a href="#s-rem" data-s="rem">4 Other flags</a></li>
+   <li><a href="#s-score" data-s="score">5 Scorecard</a></li>
+  </ol>
+
+  <section class="q" id="s-about">
+   <h2><i></i>About the project</h2>
+   <p>Tell us which project and which way of working with government you have in mind.</p>
+   <div class="item">
+    <div class="grid2">
+     <div class="fld"><label for="pname">Project name</label><input id="pname" autocomplete="off" placeholder="For example, Anganwadi attendance app"></div>
+     <div class="fld"><label for="partner">Government partner</label><input id="partner" autocomplete="off" placeholder="Department and state"></div>
+    </div>
+    <div class="grid2">
+     <div class="fld"><label for="model">Engagement model</label><select id="model"></select></div>
+     <div class="fld"><label for="stage">Where are you now?</label><select id="stage">
+      <option value="G0">G0 Idea screen</option><option value="G1">G1 Diagnostic and ownership</option><option value="G2">G2 Design and agreement (MoU)</option><option value="G3">G3 MVP readiness</option></select></div>
+    </div>
+    <div class="modelinfo" id="modelinfo"></div>
+    <div class="fld" style="margin-top:14px"><label for="problem">The problem, in a sentence or two</label><textarea id="problem" placeholder="What is not working, for whom, and how do you know?"></textarea></div>
+   </div>
+  </section>
+
+  <section class="q" id="s-mand">
+   <h2><i></i>Mandatory conditions</h2>
+   <p>These are pass or fail. A project that fails one should not proceed, however attractive it looks. Answer from evidence you have today; it is fine to say you are not sure.</p>
+   <div id="mand"></div>
+  </section>
+
+  <section class="q" id="s-fatal">
+   <h2><i></i>Fatal red flags</h2>
+   <p>Is any of these true today? A fatal flag means decline, unless it is resolved before Gate 1.</p>
+   <div id="fatal"></div>
+  </section>
+
+  <section class="q" id="s-rem">
+   <h2><i></i>Other red flags</h2>
+   <p>Tick any that apply. These can be fixed, but each needs an owner and a deadline, and none may remain open at Gate 3.</p>
+   <div class="item" id="rem"></div>
+  </section>
+
+  <section class="q" id="s-score">
+   <h2><i></i>Prioritisation scorecard</h2>
+   <p>Score each criterion from 0 to 5 using the descriptions, or choose N/A if it does not apply to this project. A criterion marked N/A is left out and the score is worked out on the remaining weights: if a criterion of weight 15 is left out, points are counted out of 85 and scaled to 100. Scores based mostly on oral assurances count no higher than 2, and a budget commitment alone counts no higher than 3 for government ownership.</p>
+   <div id="crit"></div>
+  </section>
+ </main>
+
+<style>
+aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+@media(max-width:1000px){aside{position:static;max-height:none;overflow:visible}}
+.res{border:2px solid var(--ink);background:var(--card)}
+.res>div{padding:20px}
+.dial{display:flex;gap:18px;align-items:center}
+.dial svg{width:120px;height:120px;flex:none}
+.dial b{font-size:15px;display:block;color:var(--muted);font-weight:500}
+.dec{display:inline-block;font-weight:700;font-size:20px;padding:6px 16px;border-radius:999px;margin:4px 0 6px}
+.d-GO{background:#00798C;color:#fff}.d-COND{background:var(--peach);color:#000}.d-RED{background:var(--cream);color:#000}.d-NO{background:#B3261E;color:#fff}.d-NA{background:var(--alt);color:var(--ink)}
+.res h3{font-size:15px;font-weight:700;margin:0 0 8px}
+.res ul{margin:0;padding-left:20px}
+.res li{margin-bottom:6px;font-size:15px}
+.bars{display:grid;gap:8px;font-size:14px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 8px;align-items:center}
+.bar i{grid-column:1/-1;height:8px;background:var(--alt);display:block;position:relative}
+.bar i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--t7)}
+.bar em{font-style:normal;text-align:right;color:var(--muted)}
+.sep{border-top:1px solid var(--rule)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:10px 20px;border-radius:999px;border:2px solid var(--btn);background:var(--btn);color:var(--onbtn);font-weight:500;cursor:pointer}
+.btn.o{background:transparent;color:var(--ink)}
+.btn:hover{background:var(--onbtn);color:var(--btn)}
+.btn.o:hover{background:var(--btn);color:var(--onbtn)}
+.btn[disabled]{opacity:.5;cursor:default}
+.small{font-size:14px;color:var(--muted);margin:8px 0 0}
+.mini{display:none}
+@media(max-width:1000px){body{padding-bottom:64px}.mini{display:flex;position:fixed;inset:auto 0 0 0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom,0px));gap:12px;align-items:center;justify-content:space-between}
+.mini a{color:var(--bg);font-weight:500}}
+</style>
+ <aside id="result">
+  <div class="res">
+   <div>
+    <div class="dial">
+     <svg viewBox="0 0 120 120" role="img" aria-labelledby="scoreTxt"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--alt)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--t7)" stroke-width="12" stroke-dasharray="0 314.16" transform="rotate(-90 60 60)"/><text id="scoreTxt" x="60" y="68" text-anchor="middle" font-size="28" font-weight="700" fill="currentColor"></text></svg>
+     <div><b>Score out of 100</b><div id="band" style="font-weight:700;font-size:18px"></div><div class="small" id="answered"></div></div>
+    </div>
+   </div>
+   <div class="sep"><span class="dec d-NA" id="dec">Not yet</span><p id="decMeaning" style="margin:4px 0 0;font-size:15px"></p></div>
+   <div class="sep" id="whyBox"><h3>Why</h3><ul id="why"></ul></div>
+   <div class="sep"><h3>Weighted scores</h3><div class="bars" id="bars"></div></div>
+   <div class="sep" id="mouBox"><h3>Before signing the MoU</h3><ul id="mou"></ul></div>
+   <div class="sep">
+    <h3>Advisory from Claude</h3>
+    <div class="btns">
+     <button class="btn" id="ask" type="button" hidden>Write my advisory</button>
+     <button class="btn o" id="copyPrompt" type="button">Copy prompt for Claude</button>
+    </div>
+    <p class="small" id="askNote">Copy the prompt and paste it into Claude to get a written advisory.</p>
+   </div>
+   <div class="sep btns">
+    <button class="btn o" id="save" type="button">Save to compare</button>
+    <button class="btn o" id="reset" type="button">Start a new project</button>
+   </div>
+  </div>
+ </aside>
+</div>
+<div class="mini" aria-hidden="false"><span id="miniTxt">Score —</span><a href="#result">See result</a></div>
+
+<style>
+.adv{background:var(--alt)}
+.adv .wrap{padding-block:40px;display:grid;gap:24px}
+.adv h2{font-size:clamp(26px,3vw,34px)}
+#advOut{background:var(--card);border:1px solid var(--rule);padding:24px;max-width:860px}
+#advOut h3{font-size:20px;margin:18px 0 6px}#advOut h3:first-child{margin-top:0}
+#advOut h4{font-size:17px;margin:14px 0 4px}
+#advOut ul,#advOut ol{padding-left:22px}
+#advOut li{margin-bottom:4px}
+details{max-width:860px}
+summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+#promptBox{width:100%;min-height:220px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1px solid var(--rule);background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;background:var(--pale)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<section class="adv" id="advSec" hidden>
+ <div class="wrap">
+  <div class="btns" style="align-items:center;justify-content:space-between"><h2>Advisory</h2><button class="btn o" id="copyAdv" type="button">Copy advisory</button></div>
+  <div id="advOut" aria-live="polite"></div>
+  <p class="small">Written by Claude from your answers and the framework. Check it against what you know of the department before acting on it.</p>
+ </div>
+</section>
+
+<section class="band" style="padding-block:40px">
+ <div class="wrap" style="display:grid;gap:20px">
+  <details id="promptDetails"><summary>Show the prompt for Claude</summary><p class="small">If the copy button does not work, select the text below and copy it.</p><textarea id="promptBox" readonly></textarea></details>
+  <div id="savedSec" hidden>
+   <h2 style="font-size:clamp(24px,3vw,30px);margin-bottom:6px">Saved projects, highest priority first</h2>
+   <p class="small" style="margin-bottom:14px">Saved in this browser only. Open one to review or update it.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Project</th><th>Model</th><th>Score</th><th>Decision</th><th>Saved</th><th></th></tr></thead><tbody id="savedBody"></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<style>
+footer{background:#414142;color:#fff;font-size:14px}
+footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<footer><div class="wrap"><span>Based on “Selecting and Sustaining Technology Projects with Government”, a TCF discussion paper (v3).</span><span>The Convergence Foundation</span></div></footer>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+</script>
+<script>
+{
+const MODELS=[
+ {id:'1',name:'Strategic adviser',exp:'Low',cso:'Diagnoses the problem; redesigns processes; writes requirements, data architecture and procurement specifications; gives independent technical review.',gov:'Owns the project. Procures, builds and operates (on its own or through its vendor).',dev:'Government. CSO funders pay only for the CSO’s advisory time.',scale:'Government.',safe:'Advisory work is time-boxed. Success is judged by decisions and readiness, not by a CSO-run application. The CSO exits at the end of the agreed advisory period.'},
+ {id:'1B',name:'Government builds and delivers; CSO runs a shared digital service',exp:'Medium to high',cso:'Runs and keeps improving a shared digital service that the programme relies on.',gov:'Owns and delivers the programme. Commits a programme official, staff time and budget for field operations.',dev:'Government (programme); CSO funders (service).',scale:'Government funds field delivery; CSO funders fund the service, with cost per user reported and government’s share rising towards the handover trigger.',safe:'Written agreement on the CSO’s role, so it does not grow by default; cost per user tracked; named funder for the service; handover trigger (a date, a scale, a cost per user, or government readiness to host it); any expansion treated as a new decision. Main risk: dependency creep.'},
+ {id:'2',name:'Joint PoC, government scales',exp:'Medium, capped',cso:'Finances or arranges a bounded proof of concept, working with a departmental team.',gov:'Supplies a working team, data, users, infrastructure and tests in the live workflow; then procures and operates the rollout.',dev:'CSO funders (PoC and pilot), with government contributing in kind.',scale:'Government.',safe:'Signed MoU and government order before build: funding caps, commitments, success criteria, pilot site, source code and data rights, independent evaluation, budget gate, handover and explicit stop conditions.'},
+ {id:'3',name:'Replicable cross-state solution',exp:'High',cso:'Develops a configurable open-source core with one committed anchor department; acts as steward of the core and supports adoption by other states.',gov:'The anchor department co-designs and adopts first. Each adopting state configures the solution, operates it locally and owns its data.',dev:'CSO funders (core product); anchor department in kind.',scale:'Adopting states fund configuration and operations; CSO funders fund the core and multi-state support.',safe:'Documented licence; open APIs; separation of each state’s data; multi-state support model; agreed O&M funding; funded sustainability plan.'},
+ {id:'4',name:'Embedded capacity',exp:'Low to medium',cso:'Funds a small technical or project management unit, or fellows, inside the department for a fixed period.',gov:'Supervises the unit; specifies, procures and manages technology itself; plans to absorb or replace the positions.',dev:'Government funds the technology; CSO funders fund the unit for a fixed period.',scale:'Government.',safe:'The PMU provided by the CSO sits under departmental supervision; time-bound, with a plan for the department to replace it; no role in vendor selection.'},
+ {id:'5',name:'Adopt and configure a proven solution',exp:'Low',cso:'Helps the department choose, configure and deploy an existing government platform, digital public good or another state’s solution.',gov:'Adopts the platform, agrees licence and support with its owner, and runs it.',dev:'Configuration is paid by government, sometimes with CSO funders’ help.',scale:'Government.',safe:'Licence and support arrangements confirmed with the platform owner; configuration documented; local capacity built for O&M.'},
+ {id:'6',name:'Build, operate, transfer (BOT)',exp:'High until transfer',cso:'Builds the system and operates it for an agreed period while adoption grows; then transfers it.',gov:'Sponsors and adopts the system; its staff shadow operations; takes over the system after transfer.',dev:'CSO funders, covering the build and the operating period until transfer.',scale:'CSO funders during the build and operating period; government after transfer, including maintenance.',safe:'Transfer date and conditions fixed in the MoU; operating period funded and capped; government staff shadow operations before transfer; code, data, accounts and documentation transferred at G5. Main risks: funding the operating period, and driving adoption within government.'}];
+
+const MAND=[
+ {id:'m1',t:'Problem and impact',q:'Is the problem measured: a known process bottleneck, a defined beneficiary or officer action, a baseline and an outcome target?',ev:'Measured process bottleneck; defined beneficiary or officer action; baseline and outcome target.',fix:'Measure the bottleneck, set a baseline and an outcome target, and define the beneficiary or officer action that will change.',ifNo:'NO'},
+ {id:'m2',t:'Government ownership',q:'Is there a named senior sponsor (Secretary), a process owner, a departmental working team and a review mechanism, ideally set up by a government order?',ev:'Named senior sponsor, process owner, departmental working team and documented review mechanism, ideally constituted by a GO; roles written into SOPs and GOs, not only named individuals.',fix:'Get a government order that names the sponsor, process owner, working team and review forum by designation, and writes their roles into SOPs.',ifNo:'RED'},
+ {id:'m3',t:'Skin in the game',q:'Has the department committed its own staff, data access, field access, approvals, infrastructure and a plausible post-pilot budget?',ev:'Department commits staff, data access, field access, approvals, infrastructure and a plausible post-pilot budget; roles, training and protocols count alongside money.',fix:'Fill in the government contribution matrix (staff, data, hosting, field access, budget share, O&M budget, orders, protocols) and attach it to the MoU.',ifNo:'RED'},
+ {id:'m4',t:'Frontline adoption and incentives',q:'Have end users been interviewed and the workload effect estimated, with a redesigned SOP and no duplicate paper process?',ev:'End-user interviews; time-and-motion estimate; redesigned SOP; no duplicate paper process.',fix:'Interview frontline users, estimate the effect on their workload, redesign the SOP with them, and agree that paper registers will be withdrawn by order.',ifNo:'RED'},
+ {id:'m5',t:'Regulatory pathway',q:'Are the orders, rules, data-sharing authority, procurement route and legal and privacy safeguards mapped?',ev:'Orders, rules, data-sharing authority, procurement pathway and legal and privacy safeguards mapped.',fix:'Map the orders, data-sharing authority and procurement route (General Financial Rules and state procurement law); draft the data-sharing agreement.',ifNo:'COND'},
+ {id:'m6',t:'No duplication of a platform',q:'Have you confirmed that no central or state platform for the same purpose exists, or is being built or mandated?',ev:'Confirmation that no central or state platform for the same purpose exists or is being built or mandated; reuse options considered.',fix:'Check with the line ministry and state IT department for existing or planned platforms; if one exists, switch to adopt and configure (Model 5).',ifNo:'RED'},
+ {id:'m7',t:'Citizen safeguards',q:'Is there a lawful basis for data use, an assessment of exclusion risks, an assisted or offline route and a grievance mechanism?',ev:'Lawful basis for data use; exclusion risks assessed; assisted or offline route available; grievance mechanism identified.',fix:'Settle data roles under the DPDP Act (department as data fiduciary, CSO as processor), assess exclusion risks, and plan an assisted route and a grievance mechanism.',ifNo:'COND'},
+ {id:'m8',t:'Sustainable continuation',q:'Are operating costs estimated, with a support or vendor pathway, a handover plan and governance that survives transfers?',ev:'Costed operations; support or vendor pathway; handover plan; governance that survives transfers.',fix:'Estimate the total cost of ownership, name who will operate and pay after handover, and write the handover plan into the MoU.',ifNo:'COND'}];
+const MOPT=[['yes','Yes, with evidence'],['part','Partly, or verbal only'],['no','No'],['unsure','Not sure']];
+
+const FATAL=[
+ {id:'f1',t:'The department says, in effect, “We like the idea, but you fund and operate it.”',h:'Under Model 1B, answer No if the department owns and delivers the programme and only a defined shared service is yours.'},
+ {id:'f2',t:'There is no empowered government sponsor.'},
+ {id:'f3',t:'Data access is impossible, legally or practically.'},
+ {id:'f4',t:'There is no path to department-funded continuation.'},
+ {id:'f5',t:'A central or state platform for the same purpose is mandated or imminent.'},
+ {id:'f6',t:'There is no evidence that the problem exists.'}];
+const FOPT=[['no','No'],['yes','Yes'],['unsure','Not sure']];
+
+const REM=[
+ {id:'r1',t:'The project depends on one officer.',fix:'Obtain a government order constituting the nodal team by designation, and agree a succession plan.'},
+ {id:'r2',t:'The issue is politically or administratively peripheral, with no statutory or departmental mandate.',fix:'Reconfirm urgency with the Secretary or HoD, and link the project in writing to a scheme, mandate or departmental objective.'},
+ {id:'r3',t:'The department’s field staff are left out of the design.',fix:'Run interviews and co-design sessions with field staff; redesign SOPs and incentives with them.'},
+ {id:'r4',t:'Parallel manual systems will be left in place.',fix:'Agree in the MoU that paper registers are withdrawn by order at go-live, through a deployment order.'},
+ {id:'r5',t:'People who lose discretion or informal benefits are likely to resist strongly, with no mitigation.',fix:'Map who loses discretion, design transparency and incentives into the workflow, and secure senior backing before signing.'},
+ {id:'r6',t:'Enabling orders are absent.',fix:'Draft the government order and deployment order with the department, and make them conditions of the MoU.'},
+ {id:'r7',t:'Staff associations or unions have not been consulted, where they exist.',fix:'Consult staff associations before signing, and record their concerns and the responses.'},
+ {id:'r8',t:'We lack product management, security or long-term support capacity.',fix:'Appoint a product owner; agree a product specification, delivery plan, and QA and UAT plan; arrange security review and support capacity.'},
+ {id:'r9',t:'Government ownership rests on a budget line alone, with no roles, training or protocols in place.',fix:'Write roles into SOPs or GOs, agree training and protocols, and attach the government contribution matrix to the MoU.'},
+ {id:'r10',t:'Our operating or service role has no agreed limit or handover trigger.',fix:'Define the CSO’s role, cost per user, funder and handover trigger in the MoU; treat any expansion as a new decision.'}];
+
+const CRIT=[
+ {id:'c1',t:'Development and institutional impact',w:20,what:'Scale, vulnerability of beneficiaries, service quality, revenue or efficiency effect, measurable improvement.',a:['Problem anecdotal; small or unclear population.','Problem measured in some sites; moderate scale.','Baseline established; large or highly vulnerable population; clear outcome measure.']},
+ {id:'c2',t:'Priority and demand from government',w:15,what:'Urgency to the Secretary or HoD; alignment with statutory, ministerial or Chief Minister priorities.',a:['Polite interest only.','Departmental objective; HoD engaged.','Statutory, ministerial or CM priority; Secretary actively seeking change.']},
+ {id:'c3',t:'Government ownership and investment',w:20,what:'Sponsor, nominated team, commitments of staff, infrastructure, data and budget; resilience to transfers.',a:['Verbal interest only.','Nodal officer and team named by order; some in-kind support. Or a budget line without roles, training or protocols.','Order, budget line and a review forum chaired by the Secretary; staff and infrastructure committed; roles in SOPs, training and protocols; delivery quality tracked.'],roles:true},
+ {id:'c4',t:'Frontline adoption and incentives',w:15,what:'Workload reduction, effect on beneficiaries, incentives and resistance.',a:['Adds work; staff not consulted.','Neutral workload; staff consulted.','Measurable workload reduction; staff co-designed; paper registers withdrawn by order.']},
+ {id:'c5',t:'Data, technical, legal and safeguard readiness',w:10,what:'Data quality, lawful access, fit-for-purpose technology, integration, approvals, privacy and inclusion safeguards.',a:['Data unavailable or legal basis unclear.','Data available with gaps; approvals in progress.','Lawful access agreed; data reliable; security and inclusion safeguards planned.']},
+ {id:'c6',t:'Economics and sustainability',w:10,what:'Total cost of ownership, budget provision, procurement and transition plan.',a:['No cost estimate; no funding path.','TCO estimated; funding path plausible.','TCO agreed; written budget commitment or contract route.']},
+ {id:'c7',t:'Replicability and CSO capability',w:10,what:'Cross-state utility, the CSO’s comparative advantage, capacity to deliver and support, IPR strategy.',a:['Single-site use; CSO lacks capacity.','Some cross-state relevance; CSO capacity partial.','Configurable for other states; CSO has proven delivery and support capacity.']}];
+
+const MOU=['Objectives, scope and engagement model.','Roles and responsibilities of each party, by designation.','Stages, gates, success criteria and stop conditions.','Financial commitments of each party, with caps.','Government contributions (staff, data, infrastructure, orders).','Data protection roles, data-sharing terms and security responsibilities.','Ownership and licensing of code, content and data.','Procurement route for rollout and conflict-of-interest provisions.','Monitoring, evaluation and review forum.','Transition plan and the CSO’s residual role.','Exit and closure plan, including treatment of data.','Duration, amendment and termination.'];
+
+const DEC={GO:['GO','All mandatory conditions met and the score supports priority. Approve the next phase, with budget and duration capped.'],
+ COND:['CONDITIONAL GO','Approve diagnostic or design work only, with a fixed budget and date, until the named evidence is produced. No development spending until the conditions are met.'],
+ RED:['REDESIGN','The problem is worthwhile, but the solution, ownership arrangement or technology approach needs to change. Return with a revised proposal.'],
+ NO:['NO-GO','Essential ownership, feasibility, data or continuation is missing with no credible remedy, or a fatal flag is present.']};
+const RANK={GO:0,COND:1,RED:2,NO:3};
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='tcf-govtech-check-v1',SAVED='tcf-govtech-saved-v1';
+const blank=()=>({meta:{pname:'',partner:'',model:'2',stage:'G1',problem:''},m:{},f:{},r:{},c:{},adv:''});
+let S=blank();
+
+// ---------- render questions
+$('model').innerHTML=MODELS.map(m=>`<option value="${m.id}">Model ${m.id}: ${esc(m.name)}</option>`).join('');
+const seg=(name,opts,cls='')=>`<fieldset class="seg ${cls}"><legend class="sr" style="position:absolute;left:-9999px">${esc(name)}</legend>${opts.map(([v,l])=>`<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><span>${esc(l)}</span></label>`).join('')}</fieldset>`;
+$('mand').innerHTML=MAND.map((m,i)=>`<div class="item"><h3>${i+1}. ${esc(m.t)}</h3><p>${esc(m.q)}</p>${seg(m.id,MOPT)}</div>`).join('');
+$('fatal').innerHTML=FATAL.map(f=>`<div class="item"><p style="margin-top:0">${esc(f.t)}</p>${f.h?`<small>${esc(f.h)}</small>`:''}${seg(f.id,FOPT)}</div>`).join('');
+$('rem').innerHTML=REM.map(r=>`<label class="tick"><input type="checkbox" id="${r.id}"><span>${esc(r.t)}</span></label>`).join('');
+$('crit').innerHTML=CRIT.map(c=>`<div class="item"><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h3>${esc(c.t)}</h3><span class="w">Weight ${c.w}</span></div><p style="color:var(--muted);font-size:15px">${esc(c.what)}</p>
+<div class="anchors"><div><b>0–1 weak</b>${esc(c.a[0])}</div><div><b>2–3 moderate</b>${esc(c.a[1])}</div><div><b>4–5 strong</b>${esc(c.a[2])}</div></div>
+${seg(c.id,[...[0,1,2,3,4,5].map(n=>[String(n),String(n)]),['na','N/A']],'num')}
+<label class="cap"><input type="checkbox" id="${c.id}-oral"> Mostly oral assurances so far</label>
+${c.roles?`<label class="cap"><input type="checkbox" id="${c.id}-roles"> Roles, training and protocols are in place, and the department reviews delivery quality</label>`:''}
+<div class="capnote" id="${c.id}-note"></div></div>`).join('');
+
+// ---------- state <-> form
+function toForm(){
+ for(const k in S.meta){const e=$(k);if(e)e.value=S.meta[k]??''}
+ const setR=(n,v)=>{document.querySelectorAll(`input[name="${n}"]`).forEach(e=>e.checked=e.value===v)};
+ MAND.forEach(m=>setR(m.id,S.m[m.id]));FATAL.forEach(f=>setR(f.id,S.f[f.id]));
+ REM.forEach(r=>$(r.id).checked=!!S.r[r.id]);
+ CRIT.forEach(c=>{const v=S.c[c.id]||{};setR(c.id,v.na?'na':v.s==null?null:String(v.s));$(c.id+'-oral').checked=!!v.oral;if(c.roles)$(c.id+'-roles').checked=!!v.roles});
+}
+function fromForm(){
+ for(const k in S.meta){const e=$(k);if(e)S.meta[k]=e.value}
+ const getR=n=>document.querySelector(`input[name="${n}"]:checked`)?.value;
+ MAND.forEach(m=>{const v=getR(m.id);if(v)S.m[m.id]=v;else delete S.m[m.id]});
+ FATAL.forEach(f=>{const v=getR(f.id);if(v)S.f[f.id]=v;else delete S.f[f.id]});
+ REM.forEach(r=>{if($(r.id).checked)S.r[r.id]=true;else delete S.r[r.id]});
+ CRIT.forEach(c=>{const v=getR(c.id);S.c[c.id]={s:v==null||v==='na'?null:+v,na:v==='na',oral:$(c.id+'-oral').checked,roles:c.roles?$(c.id+'-roles').checked:undefined}});
+}
+
+// ---------- assessment
+function assess(){
+ const model=MODELS.find(m=>m.id===S.meta.model)||MODELS[2];
+ let total=0,scored=0,na=0,base=0;const crit=CRIT.map(c=>{const v=S.c[c.id]||{};let s=v.s,cap=null;
+  if(v.na){na++;return {...c,na:true,raw:null,eff:null,cap:null,pts:0}}
+  if(s!=null){scored++;base+=c.w;if(v.oral&&s>2){cap='Counted as 2: mostly oral assurances.';s=2}
+   if(c.roles&&!v.roles&&s>3){cap='Counted as 3: a budget commitment alone cannot score higher.';s=3}
+   total+=c.w*s/5}
+  return {...c,raw:v.s,eff:s,cap,pts:s==null?0:c.w*s/5}});
+ const appl=100-CRIT.filter(c=>(S.c[c.id]||{}).na).reduce((a,c)=>a+c.w,0);
+ const score=base?Math.round(total/base*100):0,points=Math.round(total*10)/10;
+ const answered=scored+na;
+ const mandNo=MAND.filter(m=>S.m[m.id]==='no'),mandPart=MAND.filter(m=>S.m[m.id]==='part'),mandUnsure=MAND.filter(m=>S.m[m.id]==='unsure'),mandBlank=MAND.filter(m=>!S.m[m.id]);
+ const fatalYes=FATAL.filter(f=>S.f[f.id]==='yes'),fatalUnsure=FATAL.filter(f=>S.f[f.id]==='unsure'),fatalBlank=FATAL.filter(f=>!S.f[f.id]);
+ const rem=REM.filter(r=>S.r[r.id]);
+ const complete=!mandBlank.length&&!fatalBlank.length&&answered===CRIT.length&&scored>0;
+ const band=score>=80?'Priority candidate':score>=65?'Conditional candidate':score>=50?'Watchlist or redesign':'Decline';
+ const why=[];let d='GO';
+ const worst=x=>{if(RANK[x]>RANK[d])d=x};
+ if(fatalYes.length){worst('NO');fatalYes.forEach(f=>why.push('Fatal flag: '+f.t))}
+ mandNo.forEach(m=>{worst(m.ifNo);why.push(`Mandatory condition not met: ${m.t}.`)});
+ if(mandPart.length||mandUnsure.length){worst('COND');why.push(`${mandPart.length+mandUnsure.length} mandatory condition${mandPart.length+mandUnsure.length>1?'s':''} only partly met or not yet known.`)}
+ if(fatalUnsure.length){worst('COND');why.push(`${fatalUnsure.length} possible fatal flag${fatalUnsure.length>1?'s':''} to verify before Gate 1.`)}
+ if(rem.length){worst('COND');why.push(`${rem.length} remediable red flag${rem.length>1?'s':''} open; each needs an owner and a deadline.`)}
+ if(scored){const sd=score>=80?'GO':score>=65?'COND':score>=50?'RED':'NO';worst(sd);why.push(`Score ${score} of 100: ${band.toLowerCase()}.`+(appl<100?` ${na} criterion${na>1?'s':''} not applicable, so ${points} points out of ${base} were scaled to 100.`:''))}
+ if(appl<=50)why.push(`Criteria worth only ${appl} of 100 apply, so the score rests on a narrow base. Treat it with caution.`);
+ if(!complete)why.push('Some questions are unanswered, so this result is provisional.');
+ if(!scored&&!fatalYes.length&&!mandNo.length)d=null;
+ // measures before MoU
+ const mou=[];
+ fatalYes.forEach(f=>mou.push({k:'Fatal',t:`Resolve before Gate 1, or decline: ${f.t}`}));
+ fatalUnsure.forEach(f=>mou.push({k:'Verify',t:`Find out whether this is true: ${f.t}`}));
+ [...mandNo,...mandPart,...mandUnsure].forEach(m=>mou.push({k:m.t,t:m.fix}));
+ rem.forEach(r=>mou.push({k:'Red flag',t:r.fix}));
+ crit.filter(c=>c.cap).forEach(c=>mou.push({k:c.t,t:c.roles&&c.cap.includes('budget')?'Write roles, training and protocols into government systems, not only the budget line.':'Turn oral assurances into written commitments.'}));
+ mou.push({k:'Model '+model.id,t:'Write the model’s safeguards into the MoU: '+model.safe});
+ return {model,crit,score,scored,na,base,appl,points,answered,band,d,why,mou,mandNo,mandPart,mandUnsure,mandBlank,fatalYes,fatalUnsure,fatalBlank,rem,complete};
+}
+
+function render(){
+ const A=assess();
+ $('modelinfo').innerHTML=`<b>Model ${esc(A.model.id)}.</b> CSO: ${esc(A.model.cso)} Government: ${esc(A.model.gov)} <br><b>CSO’s exposure:</b> ${esc(A.model.exp)}.`;
+ const pct=A.score/100*314.16;$('arc').setAttribute('stroke-dasharray',`${pct} 314.16`);
+ $('scoreTxt').textContent=A.scored?A.score:'–';
+ $('band').textContent=A.scored?A.band:'Score the criteria';
+ $('answered').textContent=`${A.scored} of 7 criteria scored`+(A.na?`, ${A.na} N/A`:'')+(A.scored&&A.base<100?` · ${A.points} of ${A.base} points`:'');
+ const dk=A.d?{GO:'GO',COND:'COND',RED:'RED',NO:'NO'}[A.d]:'NA';
+ $('dec').className='dec d-'+dk;$('dec').textContent=A.d?DEC[A.d][0]:'Not yet';
+ $('decMeaning').textContent=A.d?DEC[A.d][1]:'Answer the questions to see a recommendation.';
+ $('why').innerHTML=A.why.map(w=>`<li>${esc(w)}</li>`).join('');$('whyBox').hidden=!A.why.length;
+ $('bars').innerHTML=A.crit.map(c=>`<div class="bar"><span>${esc(c.t)}</span><em>${c.na?'N/A':c.eff==null?'–':Math.round(c.pts*10)/10+'/'+c.w}</em><i style="--p:${c.na?0:c.pts/c.w*100}%;${c.na?'opacity:.4':''}"></i></div>`).join('');
+ $('mou').innerHTML=A.mou.map(m=>`<li><b>${esc(m.k)}:</b> ${esc(m.t)}</li>`).join('');
+ A.crit.forEach(c=>$(c.id+'-note').textContent=c.cap||'');
+ $('miniTxt').textContent=(A.scored?`Score ${A.score}`:'Score –')+(A.d?` · ${DEC[A.d][0]}`:'');
+ const sec={about:!!S.meta.pname,mand:!A.mandBlank.length,fatal:!A.fatalBlank.length,rem:true,score:A.answered===7&&A.scored>0};
+ document.querySelectorAll('#steps a').forEach(a=>a.classList.toggle('done',!!sec[a.dataset.s]&&(a.dataset.s!=='rem'||sec.fatal)));
+ $('promptBox').value=buildPrompt(A);
+ return A;
+}
+
+// ---------- prompt for Claude
+function buildPrompt(A){
+ const L=[];const m=A.model;
+ L.push('You are an adviser to the leadership of a civil society organisation (CSO) in India that is deciding whether to take up a technology project with a government department. Use the framework "Selecting and Sustaining Technology Projects with Government" summarised below, and the assessment the CSO has completed. Write a short advisory for the CEO.');
+ L.push('','FRAMEWORK RULES',
+ '- Assessment runs in three layers: mandatory conditions (pass or fail), red flags (fatal flags mean decline unless resolved before Gate 1; remediable flags need an owner and a deadline and none may remain open at Gate 3), then a weighted scorecard used to rank projects that pass the first two layers.',
+ '- A criterion that does not apply to the project is marked not applicable and left out; the score is then the points earned out of the remaining weights, scaled to 100 (for example, if a criterion of weight 15 is left out, points are counted out of 85).',
+ '- Score thresholds: 80-100 priority candidate; 65-79 conditional candidate with remedial actions; 50-64 watchlist or redesign; below 50 decline. A high score cannot override a failed mandatory condition. Unverified assurances score no higher than 2. A budget commitment alone scores no higher than 3 for government ownership.',
+ '- Decisions: GO (next phase approved, budget and duration capped); CONDITIONAL GO (diagnostic or design work only, fixed budget and date, no development spending until named evidence is produced); REDESIGN (problem worthwhile, but solution, ownership or approach must change); NO-GO (essential ownership, feasibility, data or continuation missing with no credible remedy, or a fatal flag present).',
+ '- Stage gates: G0 idea screen; G1 diagnostic and ownership (letter of intent, draft government order); G2 design and agreement (signed MoU and government order, contribution matrix, TCO, procurement route); G3 MVP readiness (deployment order, security audit, QA and UAT); G4 pilot evidence; G5 transition and scale; G6 post-handover review.',
+ '- Principles: government owns the problem and the solution; CSO money is catalytic, not for indefinite operations; reuse before building; institutions, not individuals; design with the frontline and protect citizens; evidence before scale; build to a product standard; open by default; plan the exit from day one (exit is a dial, with time-bound stewardship after handover); stop early when the evidence says so.',
+ '- An MoU should cover: '+MOU.join(' '));
+ L.push('','PROJECT',`- Name: ${S.meta.pname||'(not given)'}`,`- Government partner: ${S.meta.partner||'(not given)'}`,`- Current stage: ${S.meta.stage}`,`- Problem: ${S.meta.problem||'(not given)'}`,
+ `- Engagement model ${m.id}: ${m.name}. CSO role: ${m.cso} Government role: ${m.gov} Funding for development and pilot: ${m.dev} Funding for scale-up: ${m.scale} Required safeguards and exit: ${m.safe} CSO exposure: ${m.exp}.`);
+ const lab={yes:'Yes, with evidence',part:'Partly, or verbal only',no:'No',unsure:'Not sure'};
+ L.push('','MANDATORY CONDITIONS (answer / minimum evidence required)',...MAND.map((x,i)=>`${i+1}. ${x.t}: ${lab[S.m[x.id]]||'Not answered'}. Required: ${x.ev}`));
+ const fl={yes:'YES',no:'No',unsure:'Not sure'};
+ L.push('','FATAL RED FLAGS (is it true today?)',...FATAL.map(f=>`- ${f.t} ${fl[S.f[f.id]]||'Not answered'}`));
+ L.push('','REMEDIABLE RED FLAGS TICKED',...(A.rem.length?A.rem.map(r=>'- '+r.t):['- None ticked']));
+ L.push('','SCORECARD (criterion, weight, score 0-5 as counted, points)',...A.crit.map(c=>`- ${c.t} (weight ${c.w}): ${c.na?'not applicable (left out)':c.eff==null?'not scored':c.eff+'/5, '+(Math.round(c.pts*10)/10)+' points'}${c.cap?' ['+c.cap+']':''}`));
+ L.push('','RESULT FROM THE FRAMEWORK',`- Weighted score: ${A.scored?A.score+' of 100 ('+A.band+')'+(A.base<100?`, from ${A.points} points out of ${A.base} applicable`:''):'not scored'}${A.complete?'':' (provisional: some questions unanswered)'}`,`- Recommendation: ${A.d?DEC[A.d][0]:'not yet determined'}`,...A.why.map(w=>'- '+w));
+ L.push('','WRITE THE ADVISORY',
+ 'Use these headings, in Markdown, and keep it under about 650 words:',
+ '## Verdict: state the score, the priority band and the recommendation (GO, CONDITIONAL GO, REDESIGN or NO-GO) in two or three sentences. Keep the framework\'s recommendation; if you think the answers point elsewhere, say so in one line and why.',
+ '## Prioritisation: how much the CSO should commit now, up to which gate, with what cap on budget and time, and how this project should rank against other opportunities.',
+ '## Red flags: list fatal and remediable flags and weak mandatory conditions, each with a suggested owner (by role) and a realistic deadline. If there are none, say so.',
+ '## Before signing the MoU: concrete measures, specific to this engagement model and partner, that must be in place before the MoU is signed; include the government orders, written commitments and clauses needed.',
+ '## Evidence for the next gate: what to gather, and the questions to put to the department.',
+ 'Be direct and practical. Do not invent facts about the department; where something is unknown, say what to find out.');
+ return L.join('\n');
+}
+
+// ---------- markdown (escaped first)
+function md(t){
+ const out=[];let list=null;
+ const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+ const close=()=>{if(list){out.push(`</${list}>`);list=null}};
+ for(const raw of t.split('\n')){const l=raw.trimEnd();let m;
+  if(m=l.match(/^#{1,2}\s+(.*)/)){close();out.push(`<h3>${inl(m[1])}</h3>`)}
+  else if(m=l.match(/^#{3,6}\s+(.*)/)){close();out.push(`<h4>${inl(m[1])}</h4>`)}
+  else if(m=l.match(/^\s*[-*]\s+(.*)/)){if(list!=='ul'){close();out.push('<ul>');list='ul'}out.push(`<li>${inl(m[1])}</li>`)}
+  else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=='ol'){close();out.push('<ol>');list='ol'}out.push(`<li>${inl(m[1])}</li>`)}
+  else if(!l.trim()){close()}
+  else{close();out.push(`<p>${inl(l)}</p>`)}}
+ close();return out.join('');
+}
+function showAdv(text){$('advSec').hidden=!text;$('advOut').innerHTML=md(text||'')}
+
+// ---------- persistence
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const save=()=>store.set(KEY,S);
+window.claude?.hot?.snapshot?.(()=>S);
+
+function update(){fromForm();render();save()}
+document.querySelector('main').addEventListener('input',update);
+document.querySelector('main').addEventListener('change',update);
+
+// ---------- buttons
+const flash=(btn,txt)=>{const o=btn.textContent;btn.textContent=txt;setTimeout(()=>btn.textContent=o,1800)};
+$('copyPrompt').addEventListener('click',async e=>{const t=buildPrompt(assess());try{await navigator.clipboard.writeText(t);flash(e.currentTarget,'Prompt copied')}catch(err){$('promptDetails').open=true;$('promptBox').focus();$('promptBox').select();flash(e.currentTarget,'Select and copy below')}});
+$('copyAdv').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(S.adv||'');flash(e.currentTarget,'Copied')}catch(err){flash(e.currentTarget,'Copy not allowed here')}});
+$('reset').addEventListener('click',()=>{S=blank();toForm();render();showAdv('');save();scrollTo({top:0})});
+
+function savedList(){return store.get(SAVED)||[]}
+function renderSaved(){const L=savedList().sort((a,b)=>RANK[a.d??'NO']-RANK[b.d??'NO']||b.score-a.score);
+ $('savedSec').hidden=!L.length;
+ $('savedBody').innerHTML=L.map(x=>`<tr><td>${esc(x.name||'Untitled')}<br><span class="small">${esc(x.partner||'')}</span></td><td>${esc(x.model)}</td><td>${esc(x.score)}</td><td>${esc(x.d?DEC[x.d][0]:'–')}</td><td>${esc(x.date)}</td><td><button class="btn o" type="button" data-open="${esc(x.id)}">Open</button> <button class="btn o" type="button" data-del="${esc(x.id)}">Remove</button></td></tr>`).join('');}
+$('save').addEventListener('click',e=>{const A=assess();const L=savedList();const id=S.id||String(Date.now());S.id=id;
+ const d=new Date();const date=`${d.getDate()} ${d.toLocaleString('en-GB',{month:'short'})} ${d.getFullYear()}`;
+ const rec={id,name:S.meta.pname,partner:S.meta.partner,model:'Model '+A.model.id,score:A.scored?A.score:0,d:A.d,date,state:JSON.parse(JSON.stringify(S))};
+ const i=L.findIndex(x=>x.id===id);if(i>=0)L[i]=rec;else L.push(rec);store.set(SAVED,L);save();renderSaved();flash(e.currentTarget,'Saved');});
+$('savedBody').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),r=e.target.closest('[data-del]');
+ if(o){const x=savedList().find(x=>x.id===o.dataset.open);if(x){S=Object.assign(blank(),x.state);toForm();render();showAdv(S.adv);save();scrollTo({top:0})}}
+ if(r){store.set(SAVED,savedList().filter(x=>x.id!==r.dataset.del));renderSaved()}});
+
+// ---------- Claude advisory
+let ctl=null;
+(async()=>{
+ const sample=await window.claude?.use?.('sample');
+ if(!sample)return;
+ $('ask').hidden=false;$('askNote').textContent='Claude writes the advisory here from your answers. You can also copy the prompt to use elsewhere.';
+ $('ask').addEventListener('click',async()=>{
+  const A=assess();
+  if(!A.scored&&!A.fatalYes.length){$('askNote').textContent='Answer the questions first, then ask for the advisory.';return}
+  ctl?.abort();ctl=new AbortController();
+  const b=$('ask');b.disabled=true;b.textContent='Writing…';$('advSec').hidden=false;$('advOut').textContent='Thinking…';
+  $('advSec').scrollIntoView({behavior:'smooth',block:'start'});
+  try{const r=await sample(buildPrompt(A),{modelTier:'default',signal:ctl.signal,cache:false,onText:({text})=>{$('advOut').innerHTML=md(text)}});
+   S.adv=r.text;showAdv(r.text);save()}
+  catch(err){if(err?.code==='not_granted'){b.hidden=true;$('askNote').textContent='Asking Claude is not available here. Copy the prompt and paste it into Claude.'}
+   else if(err?.code==='rate_limited'){$('advOut').textContent='Claude is busy just now. Try again in a minute, or copy the prompt.'}
+   else{$('advOut').textContent=err?.text?err.text:'Something went wrong. Try again, or copy the prompt.'}}
+  finally{b.disabled=false;b.textContent='Write my advisory again'}});
+})();
+
+// ---------- boot
+function start(d){const saved=(d&&d.meta)?d:store.get(KEY);if(saved&&saved.meta)S=Object.assign(blank(),saved);toForm();render();showAdv(S.adv);renderSaved()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
